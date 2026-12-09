@@ -1,97 +1,121 @@
-# Source
+# savoire-blog-theme
 
-The default theme for [Ghost](http://github.com/tryghost/ghost/). This is the latest development version of Source! If you're just looking to download the latest release, head over to the [releases](https://github.com/TryGhost/Source/releases) page.
+Thème Ghost de [blog.savoire.net](https://blog.savoire.net). C'est un fork de
+[Source](https://github.com/TryGhost/Source), le thème par défaut de Ghost,
+habillé aux couleurs de la page vitrine de savoire.net : page blanche dans un
+cadre à filet noir, titres en Newsreader, texte en Inter, boutons en pilule.
 
-&nbsp;
+Ce qui change par rapport à Source :
 
-# First time using a Ghost theme?
+- `assets/css/savoire.css` : toute la charte. Il est ajouté après `screen.css`
+  au moment de la construction (voir `gulpfile.js`), sans toucher au CSS de Source.
+- Pas d'abonnement : ni formulaire d'inscription, ni bouton S'abonner ou
+  Se connecter. La recherche et le flux RSS restent.
+- Newsreader remplace EB Garamond pour le réglage de titres « Elegant serif ».
+- Réglages par défaut (`package.json`) : logo à gauche, titres serif, en-tête
+  « Search » sans image, texte du pied « Local-first · Auto-hébergeable ».
+- Traductions : celles de Source (dont `fr`), plus quelques retouches dans
+  `locales-local/` (fusionnées dans `locales/` à la construction).
+- `gulp zip` ne corrompt plus les polices et les images (`encoding: false`).
 
-Ghost uses a simple templating language called [Handlebars](http://handlebarsjs.com/) for its themes.
+## Développer en local
 
-This theme has lots of code comments to help explain what's going on just by reading the code. Once you feel comfortable with how everything works, we also have full [theme API documentation](https://ghost.org/docs/themes/) which explains every possible Handlebars helper and template.
-
-**The main files are:**
-
-- `default.hbs` - The parent template file, which includes your global header/footer
-- `home.hbs` - The homepage
-- `index.hbs` - The main template to generate a list of posts
-- `post.hbs` - The template used to render individual posts
-- `page.hbs` - Used for individual pages
-- `tag.hbs` - Used for tag archives, eg. "all posts tagged with `news`"
-- `author.hbs` - Used for author archives, eg. "all posts written by Jamie"
-
-One neat trick is that you can also create custom one-off templates by adding the slug of a page to a template file. For example:
-
-- `page-about.hbs` - Custom template for an `/about/` page
-- `tag-news.hbs` - Custom template for `/tag/news/` archive
-- `author-ali.hbs` - Custom template for `/author/ali/` archive
-
-
-# Development
-
-Source styles are compiled using Gulp/PostCSS to polyfill future CSS spec. You'll need [Node](https://nodejs.org/) and [pnpm](https://pnpm.io/). After that, from the theme's root directory:
+Il faut Node 22 ou plus récent et pnpm (Corepack prend la version indiquée
+dans `package.json`).
 
 ```bash
-# install dependencies
-pnpm install
-
-# run development server
-pnpm dev
+pnpm install --frozen-lockfile
+pnpm dev        # construit et surveille les fichiers (livereload)
 ```
 
-Now you can edit `/assets/css/` files, which will be compiled to `/assets/built/` automatically.
+Pour voir le thème, liez le dossier dans `content/themes/` d'un Ghost local,
+ou envoyez le zip (voir plus bas).
 
-The `zip` Gulp task packages the theme files into `dist/<theme-name>.zip`, which you can then upload to your site.
+## Construire et vérifier
 
 ```bash
-# create .zip file
-pnpm zip
+pnpm zip        # dist/savoire-blog.zip
+pnpm test:ci    # zip puis gscan, échoue sur une erreur fatale
 ```
 
-# Publishing a release
+`assets/built/` est versionné, comme dans Source : committez-le après un
+changement de CSS ou de JS. `node_modules/` et `dist/` ne le sont pas.
 
-Releases are shipped from an up-to-date, clean `main` branch in two steps. Before starting, configure `GST_TOKEN` with a GitHub token that can create releases in `TryGhost/Source`.
+Attention : gscan efface `.git`, `node_modules`, `AGENTS.md` et `CLAUDE.md`
+quand le thème se trouve dans le dossier temporaire du système (`/tmp`).
+Travaillez ailleurs, ou lancez-le avec `TMPDIR=/var/tmp`.
 
-First bump the version. This updates `package.json`, then creates a commit and annotated `v<version>` git tag:
+## Mettre à jour depuis Source
 
 ```bash
-# pick one of: patch | minor | major (or an explicit version, e.g. 1.8.0)
-pnpm version minor
+git remote add upstream https://github.com/TryGhost/Source.git   # une seule fois
+git fetch upstream
+git merge upstream/main
+pnpm install --frozen-lockfile && pnpm test:ci
 ```
 
-Then run `ship`:
+Les conflits tombent en général sur `package.json` (garder nos réglages et
+prendre leurs dépendances), les gabarits retouchés (`partials/components/`,
+`partials/typography/fonts.hbs`) et `assets/built/` : pour ce dernier, prendre
+n'importe quelle version puis relancer `pnpm zip`, qui le reconstruit.
 
-```bash
-pnpm ship
-```
+## Déploiement
 
-`pnpm ship`:
+Le workflow `.github/workflows/deploy-theme.yml` construit le thème, le passe
+à gscan et l'envoie à Ghost avec `TryGhost/action-deploy-theme@v2`, à chaque
+push sur `main` (ou à la main depuis l'onglet Actions).
 
-1. Builds the theme zip and runs GScan.
-2. Refuses to continue if the working tree is not clean after the build.
-3. Pushes the version commit and tag.
-4. Prompts for the minimum compatible Ghost version and creates a draft GitHub release with the generated changelog.
+Il est **désactivé par défaut**. Pour l'activer :
 
-Review and publish the draft GitHub release after the command completes. The pushed theme tag, rather than the GitHub release, is what the next Ghost release uses when updating its bundled Source theme.
+1. Dans Ghost : Paramètres, Intégrations, ajouter une intégration personnalisée,
+   copier la clé Admin API.
+2. Dans GitHub (Settings, Secrets and variables, Actions) :
+   - secret `GHOST_ADMIN_API_URL` : `https://blog.savoire.net`
+   - secret `GHOST_ADMIN_API_KEY` : la clé Admin API (`id:secret`)
+   - variable `GHOST_DEPLOY` : `true`
+3. Au premier envoi, activer le thème « savoire-blog » dans Ghost (Design).
+   Les envois suivants remplacent le thème actif.
 
-> [!NOTE]
-> `pnpm version` requires an explicit version or bump type. Run it before `pnpm ship`; the ship command does not perform the bump itself.
+### Limite : l'admin derrière le tunnel WireGuard
 
-# PostCSS Features Used
+L'URL Admin de Ghost est sous `/ghost/`, que nginx doit réserver au tunnel
+WireGuard. L'API Admin, qui reçoit le thème, est sous `/ghost/api/admin/`.
+Si ce chemin est fermé lui aussi, un runner GitHub ne peut pas le joindre et
+le workflow échouera. Deux façons de faire, à choisir :
 
-- Autoprefixer - Don't worry about writing browser prefixes of any kind, it's all done automatically with support for the latest 2 major versions of every browser.
+- **Ouvrir `/ghost/api/admin/` au public** et garder le reste de `/ghost/`
+  derrière le tunnel. Chaque appel doit porter un jeton signé avec la clé
+  Admin API (JWT valable 5 minutes), sans lequel Ghost refuse. Le workflow
+  marche alors tel quel. Attention : l'écran de connexion de l'admin passe
+  aussi par cette API (`/ghost/api/admin/session/`), il faut donc filtrer
+  plus finement si on ne veut pas l'exposer.
+- **Déployer depuis une machine du tunnel**, sans GitHub Actions (laisser
+  `GHOST_DEPLOY` vide) :
 
+  ```bash
+  pnpm install --frozen-lockfile
+  pnpm test:ci
+  GHOST_ADMIN_API_URL=https://blog.savoire.net \
+  GHOST_ADMIN_API_KEY=<id:secret> \
+  node scripts/deploy-theme.mjs
+  ```
 
-# SVG Icons
+  `scripts/deploy-theme.mjs` envoie `dist/savoire-blog.zip` puis active le
+  thème. Il n'a pas de dépendance.
 
-Source uses inline SVG icons, included via Handlebars partials. You can find all icons inside `/partials/icons`. To use an icon just include the name of the relevant file, eg. To include the SVG icon in `/partials/icons/rss.hbs` - use `{{> "icons/rss"}}`.
+### Réglages conseillés dans Ghost
 
-You can add your own SVG icons in the same manner.
+- Paramètres, Abonnement : accès « Personne » ; pas de newsletter ; bouton
+  Portal masqué.
+- Commentaires désactivés (ils demandent des abonnés).
+- Navigation secondaire : retirer le lien « Sign up » créé par Ghost.
+- Couleur d'accent : `#0e7c67`. Langue du site : `fr`.
+- Titre du site : `savoire` (le thème l'écrit en minuscules).
 
-# Translations
+## Licence
 
-Please see [@TryGhost/Themes/theme-translations/README.md](https://github.com/TryGhost/Themes/blob/main/packages/theme-translations/README.md) for how to build, edit, or contribute translations.
-
-# Copyright & License
-
-Copyright (c) 2013-2026 Ghost Foundation - Released under the [MIT license](LICENSE).
+Le code vient de Source, sous licence MIT (`LICENSE`, copyright Ghost
+Foundation), conservée pour ce fork. Les polices Newsreader et Inter sont sous
+licence SIL Open Font License 1.1 (`assets/fonts/OFL-Newsreader.txt`,
+`assets/fonts/OFL-Inter.txt`) ; EB Garamond et JetBrains Mono, livrées par
+Source, aussi.
