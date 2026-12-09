@@ -96,17 +96,6 @@
                         {{#if @site.description}}
                             <p class="gh-about-description is-body">{{@site.description}}</p>
                         {{/if}}
-                        {{#if @site.members_enabled}}
-                            {{#unless @member}}
-                                <button class="gh-button" data-portal="signup">{{t "Subscribe"}}</button>
-                            {{else}}
-                                {{#if @site.paid_members_enabled}}
-                                    {{#unless @member.paid}}
-                                        <button class="gh-button" data-portal="upgrade">{{t "Upgrade"}}</button>
-                                    {{/unless}}
-                                {{/if}}
-                            {{/unless}}
-                        {{/if}}
                     </section>
                     {{#if @site.recommendations_enabled}}
                         <section class="gh-recommendations">
