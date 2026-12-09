@@ -1,0 +1,387 @@
+/* savoire.css : charte de savoire.net posée sur Source
+/* ------------------------------------------------------------
+
+Reprend la page vitrine de savoire.net (apps/web/src/landing.css) :
+page blanche dans un cadre à filet noir, titres Newsreader en maigre,
+texte Inter, boutons en pilule, ombre décalée au survol.
+
+Ce fichier est concaténé après screen.css (voir gulpfile.js) : il
+surcharge Source sans le réécrire, pour que les mises à jour de
+TryGhost/Source restent faciles à fusionner.
+
+Certaines règles de Source sont très spécifiques (réglage « Elegant
+serif » du thème). On reprend alors le même sélecteur, qui gagne parce
+qu'il vient après. Pour lire plus vite, S désigne dans les commentaires :
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"])
+
+1. Variables
+2. Cadre et texte
+3. Liens, focus
+4. Boutons et formulaire de recherche
+5. Barre du haut
+6. Titres
+7. En-tête de l'accueil
+8. Cartes et listes
+9. Article
+10. Pied de page
+11. Petits écrans, mouvement réduit
+
+*/
+
+/* 1. Variables
+/* ---------------------------------------------------------- */
+
+:root {
+    --savoire-ink: #111;
+    --savoire-mute: #444;
+    --savoire-soft: #666;
+    --savoire-hover: #0e7c67;
+    --savoire-frame: 12px;
+
+    --color-darker-gray: var(--savoire-ink);
+    --color-primary-text: var(--savoire-ink);
+    --color-secondary-text: var(--savoire-soft);
+    --font-serif: Newsreader, Georgia, Times, serif;
+}
+
+/* 2. Cadre et texte
+/* ---------------------------------------------------------- */
+
+body {
+    padding: var(--savoire-frame);
+    font-size: 1.7rem;
+    font-weight: 400;
+}
+
+.gh-viewport {
+    min-height: calc(100vh - var(--savoire-frame) * 2);
+    border: 1px solid var(--savoire-ink);
+}
+
+.has-light-text .gh-viewport {
+    border-color: currentColor;
+}
+
+/* 3. Liens, focus
+/* ---------------------------------------------------------- */
+
+a:hover {
+    opacity: 1;
+    color: var(--savoire-hover);
+}
+
+.gh-navigation a:not(.gh-button):hover,
+.gh-footer a:not(.gh-button):hover {
+    opacity: 1;
+    color: var(--savoire-hover);
+}
+
+.gh-content a {
+    color: var(--savoire-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+}
+
+.gh-content a:hover {
+    color: var(--savoire-hover);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--savoire-hover);
+    outline-offset: 3px;
+}
+
+.gh-card-title-link:focus-visible::after {
+    outline: 2px solid var(--savoire-hover);
+    outline-offset: 3px;
+}
+
+/* 4. Boutons et formulaire de recherche
+/* ---------------------------------------------------------- */
+
+.gh-button {
+    padding: 0.85em 1.6em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #fff;
+    background-color: var(--savoire-ink);
+    border: 1px solid var(--savoire-ink);
+    border-radius: 999px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.gh-button:hover {
+    opacity: 1;
+    color: #fff;
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 var(--savoire-ink);
+}
+
+/* Variante fantôme : fond blanc, filet noir (bouton Partager des articles) */
+.gh-button.gh-button-share,
+.gh-button.gh-button-ghost {
+    color: var(--savoire-ink);
+    background-color: #fff;
+    border-color: var(--savoire-ink);
+}
+
+.gh-button.gh-button-share:hover,
+.gh-button.gh-button-ghost:hover {
+    color: var(--savoire-ink);
+    border-color: var(--savoire-ink);
+}
+
+/* Recherche de l'en-tête : pilule blanche à filet noir */
+.gh-form {
+    background-color: #fff;
+    border: 1px solid var(--savoire-ink);
+    border-radius: 999px;
+    font-weight: 400;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.gh-form:hover {
+    background-color: #fff;
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 var(--savoire-ink);
+}
+
+button.gh-form-input {
+    overflow: hidden;
+    color: var(--savoire-soft);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Source met des angles droits avec les titres serif : on garde la pilule (S) */
+:is(.has-serif-title,.has-mono-title):not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) :is(.gh-button, .gh-form, .gh-form-input) {
+    border-radius: 999px;
+}
+
+/* Menu « plus » de la navigation */
+.gh-dropdown {
+    border: 1px solid var(--savoire-ink);
+    border-radius: 0;
+    box-shadow: 8px 8px 0 var(--savoire-ink);
+}
+
+.gh-dropdown li a {
+    color: var(--savoire-ink) !important;
+}
+
+.gh-dropdown li a:hover {
+    color: var(--savoire-hover) !important;
+}
+
+/* 5. Barre du haut
+/* ---------------------------------------------------------- */
+
+.gh-navigation {
+    height: 72px;
+    font-size: 1.5rem;
+    font-weight: 400;
+    border-bottom: 1px solid var(--savoire-ink);
+}
+
+.has-light-text .gh-navigation {
+    border-bottom-color: currentColor;
+}
+
+/* Marque « savoire » : Inter 500, en minuscules (aussi avec S, d'où le
+   sélecteur à deux classes qui passe devant S :is(.is-title, ...)) */
+.gh-navigation-logo,
+.gh-footer-logo,
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) .gh-navigation .gh-navigation-logo,
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) .gh-footer .gh-footer-logo {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: lowercase;
+}
+
+.gh-navigation-logo {
+    font-size: 1.8rem;
+}
+
+/* 6. Titres
+/* ---------------------------------------------------------- */
+
+/* Newsreader 300, serré (S) */
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) :is(.is-title, .gh-content :is(h2, h3)) {
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) .gh-content :is(h2, h3) {
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.gh-container-title {
+    font-weight: 500;
+}
+
+.gh-more {
+    font-weight: 400;
+}
+
+/* 7. En-tête de l'accueil (styles Landing et Search)
+/* ---------------------------------------------------------- */
+
+.gh-header.is-classic {
+    padding-block: 120px 96px;
+}
+
+.gh-header.is-classic .gh-header-inner {
+    gap: 40px;
+}
+
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) .gh-header.is-classic .gh-header-title {
+    font-size: clamp(4.4rem, 3vw + 3.2rem, 7.2rem);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+/* 8. Cartes et listes
+/* ---------------------------------------------------------- */
+
+.gh-card-image {
+    border: 1px solid var(--savoire-ink);
+}
+
+.gh-card-link:hover .gh-card-title {
+    opacity: 1;
+    color: var(--savoire-hover);
+}
+
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) .gh-card .gh-card-title {
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.gh-card-excerpt {
+    font-weight: 300;
+    color: var(--savoire-mute);
+}
+
+.gh-card-meta {
+    font-weight: 400;
+}
+
+.gh-container.is-list .gh-card + .gh-card::before {
+    background-color: var(--savoire-ink);
+    opacity: 0.15;
+}
+
+/* 9. Article
+/* ---------------------------------------------------------- */
+
+.gh-article-tag {
+    font-weight: 500;
+    color: var(--savoire-soft);
+}
+
+.has-serif-title:not([class*=" gh-font-heading"]):not([class^="gh-font-heading"]) .gh-article-title {
+    font-size: clamp(4rem, 2.4vw + 3rem, 6.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.gh-article-excerpt {
+    font-weight: 300;
+    color: var(--savoire-mute);
+}
+
+.gh-article-author-name {
+    font-weight: 500;
+}
+
+.gh-article-meta-content {
+    font-weight: 400;
+}
+
+.gh-article-image img {
+    border: 1px solid var(--savoire-ink);
+}
+
+.gh-content hr {
+    background-color: var(--savoire-ink);
+}
+
+/* Citations à l'encre, sans dépendre de la couleur d'accent de Ghost */
+.gh-content > blockquote:not([class]) {
+    border-left: 1px solid var(--savoire-ink);
+}
+
+/* 10. Pied de page
+/* ---------------------------------------------------------- */
+
+.gh-footer {
+    font-size: 1.4rem;
+    color: #555;
+    border-top: 1px solid var(--savoire-ink);
+}
+
+.has-light-text .gh-footer {
+    color: inherit;
+    border-top-color: currentColor;
+}
+
+.gh-social-links:has(> a) {
+    margin-block: 24px 0;
+}
+
+.gh-footer-bar {
+    margin-bottom: 0;
+    padding-block: 20px;
+    font-weight: 400;
+    border-block: 0;
+}
+
+.gh-footer-logo {
+    font-size: 1.4rem;
+}
+
+.gh-footer-copyright {
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+.gh-footer-rss svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+/* 11. Petits écrans, mouvement réduit
+/* ---------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    :root {
+        --savoire-frame: 6px;
+    }
+
+    .gh-header.is-classic {
+        padding-block: 72px 48px;
+    }
+
+    .is-open#gh-navigation {
+        border-bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gh-button,
+    .gh-form {
+        transition: none;
+    }
+
+    .gh-button:hover,
+    .gh-form:hover {
+        transform: none;
+    }
+}

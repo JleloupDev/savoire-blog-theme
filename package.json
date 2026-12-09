@@ -1,7 +1,7 @@
 {
-    "name": "source",
-    "description": "A default theme for the Ghost publishing platform",
-    "demo": "https://source.ghost.io",
+    "name": "savoire-blog",
+    "description": "Thème Ghost de blog.savoire.net (fork de Source)",
+    "demo": "https://blog.savoire.net",
     "version": "1.7.7",
     "engines": {
         "ghost": ">=5.0.0",
@@ -22,9 +22,9 @@
     },
     "packageManager": "pnpm@12.26.0",
     "author": {
-        "name": "Ghost Foundation",
-        "email": "hello@ghost.org",
-        "url": "https://ghost.org/"
+        "name": "savoire",
+        "email": "jleloupdev@outlook.com",
+        "url": "https://savoire.net"
     },
     "gpm": {
         "type": "theme",
@@ -40,10 +40,10 @@
     ],
     "repository": {
         "type": "git",
-        "url": "https://github.com/TryGhost/Source.git"
+        "url": "https://github.com/JleloupDev/savoire-blog-theme.git"
     },
-    "bugs": "https://github.com/TryGhost/Source/issues",
-    "contributors": "https://github.com/TryGhost/Source/graphs/contributors",
+    "bugs": "https://github.com/JleloupDev/savoire-blog-theme/issues",
+    "contributors": "https://github.com/JleloupDev/savoire-blog-theme/graphs/contributors",
     "devDependencies": {
         "@tryghost/release-utils": "0.10.1",
         "@tryghost/theme-translations": "0.0.22",
@@ -96,7 +96,7 @@
                     "Logo on the left",
                     "Stacked"
                 ],
-                "default": "Logo in the middle"
+                "default": "Logo on the left"
             },
             "site_background_color": {
                 "type": "color",
@@ -117,7 +117,7 @@
                     "Elegant serif",
                     "Consistent mono"
                 ],
-                "default": "Modern sans-serif"
+                "default": "Elegant serif"
             },
             "body_font": {
                 "type": "select",
@@ -127,13 +127,10 @@
                 ],
                 "default": "Modern sans-serif"
             },
-            "signup_heading": {
+            "footer_text": {
                 "type": "text",
-                "description": "Used in your footer across your theme, defaults to site title when empty"
-            },
-            "signup_subheading": {
-                "type": "text",
-                "description": "Defaults to site description when empty"
+                "default": "Local-first · Auto-hébergeable",
+                "description": "Texte du pied de page, à côté du nom du site"
             },
             "header_style": {
                 "type": "select",
@@ -145,7 +142,7 @@
                     "Off"
                 ],
                 "description": "Landing is recommended for all sites, Highlight & Magazine for those with more content",
-                "default": "Landing",
+                "default": "Search",
                 "group": "homepage"
             },
             "header_text": {
@@ -156,7 +153,7 @@
             },
             "background_image": {
                 "type": "boolean",
-                "default": true,
+                "default": false,
                 "description": "Use the publication cover set on the Brand tab as your background",
                 "group": "homepage",
                 "visibility": "header_style:[Landing, Search]"

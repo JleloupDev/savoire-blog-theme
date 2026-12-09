@@ -3,13 +3,13 @@
 
 {{#match @custom.title_font "Modern sans-serif"}}
     {{#match @custom.body_font "Elegant serif"}}
-        {{> "typography/serif"}}
+        {{> "typography/newsreader"}}
     {{/match}}
 {{else match @custom.title_font "Elegant serif"}}
-    {{> "typography/serif"}}
+    {{> "typography/newsreader"}}
 {{else}}
     {{> "typography/mono"}}
     {{#match @custom.body_font "Elegant serif"}}
-        {{> "typography/serif"}}
+        {{> "typography/newsreader"}}
     {{/match}}
 {{/match}}
