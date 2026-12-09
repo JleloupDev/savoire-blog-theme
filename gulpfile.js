@@ -46,12 +46,14 @@ function hbs(done) {
 
 function css(done) {
     pump([
-        src('assets/css/screen.css', {sourcemaps: true}),
+        // savoire : la charte (savoire.css) passe après Source, dans le même screen.css
+        src(['assets/css/screen.css', 'assets/css/savoire.css'], {sourcemaps: true}),
         postcss([
             easyimport,
             autoprefixer(),
             cssnano()
         ]),
+        concat('screen.css'),
         dest('assets/built/', {sourcemaps: '.'}),
         livereload()
     ], handleError(done));
@@ -79,6 +81,8 @@ function zipper(done) {
             '**',
             '!node_modules', '!node_modules/**',
             '!dist', '!dist/**',
+            '!locales-local', '!locales-local/**',
+            '!scripts', '!scripts/**',
             '!pnpm-debug.log',
             '!pnpm-lock.yaml',
             // Keep pnpm-workspace.yaml so standalone installs inherit
@@ -86,7 +90,9 @@ function zipper(done) {
             '!AGENTS.md',
             '!CLAUDE.md',
             '!gulpfile.js'
-        ]),
+        // savoire : gulp 5 lit les fichiers en UTF-8 par défaut, ce qui abîme
+        // les polices et les images du zip ; encoding: false les garde intacts.
+        ], {encoding: false}),
         zip(filename),
         dest('dist/')
     ], handleError(done));
