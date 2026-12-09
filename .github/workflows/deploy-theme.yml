@@ -1,0 +1,48 @@
+name: Deploy theme
+
+# Envoie le thème sur blog.savoire.net à chaque push sur main.
+# Désactivé tant que la variable de dépôt GHOST_DEPLOY ne vaut pas "true" :
+# il faut d'abord une clé Admin API, et que le runner puisse joindre
+# /ghost/api/admin/ (voir « Déploiement » dans le README).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-theme
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Ghost
+    if: vars.GHOST_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # Construit dist/savoire-blog.zip puis le passe à gscan (erreurs fatales seulement)
+      - run: pnpm test:ci
+
+      - uses: TryGhost/action-deploy-theme@v2
+        with:
+          api-url: ${{ secrets.GHOST_ADMIN_API_URL }}
+          api-key: ${{ secrets.GHOST_ADMIN_API_KEY }}
+          file: dist/savoire-blog.zip
